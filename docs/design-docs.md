@@ -827,3 +827,9 @@ New components follow the existing tokens, so they need no new colors.
 - **Skeleton** (`.repo-card.is-skeleton`): the card shape with a soft shimmer between `--color-surface` and `--color-surface-subtle`. No shimmer under reduced motion.
 - **Select** (`select`): the same box as inputs (52px, control border, 12px radius) with a gray chevron, mirrored to the left in Arabic.
 - **Header nav, JS-on, mobile:** the compact header now applies from the first paint (`.js .site-header`), which removed a 278px layout jump.
+
+## 21. Assignment 4 additions — 2026-11-28
+
+- **Command palette** (`.palette`): a 560px modal card (24px radius, hover shadow) placed 12vh from the top, over a 35% black backdrop. A 60px search row with the search icon is followed by grouped results and a subtle footer with key hints. Group labels are 12px uppercase muted text. Each option is a 44px row with the brand diamond; the selected row uses the primary action colors (`--color-action` / `--color-on-action`), like a selected chip. External destinations show ↗. The footer and the shortcut hint are hidden on touch-only screens.
+- **Quick actions button:** a third secondary pill in the hero action group, with a `kbd` hint (⌘K or Ctrl K). It is hidden without JavaScript or `<dialog>` support.
+- **`kbd`:** 11px semibold, a 1px border with a 6px radius on the surface color. Used in the palette footer and on the trigger.

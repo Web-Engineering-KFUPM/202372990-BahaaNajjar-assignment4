@@ -14,6 +14,7 @@ Build a single-page portfolio following the course guidelines in `docs/course/` 
   - Assignment 2 adds category chips (All, Web, Mobile, Games, AI) and a live search above the grid, with a result count, an empty state, and a reset action. The toolbar appears only when JavaScript runs; without it, all projects stay visible.
 - **Hero visitor card (Assignment 3):** Greets by time of day and first or returning visit, remembers the visitor's name, and shows the visit number and time on the page.
 - **GitHub (Assignment 3):** Live public repositories from the GitHub API, with a language filter, sort order, Show all, loading skeletons and friendly error states. It sits after the curated projects as proof of ongoing work.
+- **Command palette (Assignment 4):** A site-wide Ctrl/⌘+K launcher (also the **Quick actions** button in the hero) that reaches every section, action, project and repository from the keyboard. It lives in a modal dialog, outside the page flow.
 - **About Me & Skills:** A 2–3 sentence biography, education, relevant skills, and optional portrait. Add personal context without creating unnecessary sections.
 - **Contact:** Invitation, direct email link, and Name, Email, Message form. Use JavaScript validation; clearly identify the frontend-only demo and never claim delivery.
 - **Footer:** Name, copyright, and available GitHub/LinkedIn links. Provide a simple closing.

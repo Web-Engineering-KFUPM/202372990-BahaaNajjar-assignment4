@@ -1,6 +1,6 @@
 # Technical documentation
 
-Bahaa Najjar's portfolio for SWE363 Assignment 3. Sections 2–4 and 11 cover the Assignment 3 work; the rest documents features carried over from Assignments 1 and 2.
+Bahaa Najjar's portfolio for SWE363 Assignment 4, the final version. Section 15 covers the Assignment 4 innovation (the command palette), and section 16 covers deployment. Sections 2–4 and 11 cover the Assignment 3 work; the rest documents features carried over from Assignments 1 and 2.
 
 ## 1. Architecture
 
@@ -10,14 +10,14 @@ A static, two-locale, single-page site with no runtime dependencies and no build
 | --- | --- | --- |
 | Content | `index.html` (Arabic, default, `dir="rtl"`), `en.html` (English) | All text, projects, and links. Both pages share one structure and must be edited together. |
 | Presentation | `css/styles.css` | Design tokens (light + dark), components, RTL rules, breakpoints, motion. |
-| Behavior | `js/script.js` | Progressive enhancement: menu, disclosures, project filter and search, form validation, visitor greeting and timer, GitHub feed, theme, reveals. |
+| Behavior | `js/script.js` | Progressive enhancement: menu, disclosures, project filter and search, form validation, visitor greeting and timer, GitHub feed, command palette, theme, reveals. |
 | External data | GitHub REST API (`api.github.com`) | Public repositories for the "Fresh from GitHub" section. No key, no backend; cached in `localStorage`. |
 | Pre-paint | Inline `<script>` in each `<head>` | Applies the saved or OS theme before the stylesheet paints, and adds `.js` to `<html>` so CSS can lay out script-built parts before first paint. |
 | Tooling (dev only) | `package.json`, `playwright.config.js`, `scripts/serve.mjs`, `tests/` | Local server and the end-to-end test suite. Not needed to view the site. |
 
 **Progressive enhancement is the main rule.** HTML holds all content, so the site is fully readable and navigable without JavaScript. Controls that only work with JavaScript (filter toolbar, theme toggle, form submit) ship `hidden` or `disabled` and are revealed by `script.js`.
 
-`script.js` is a classic deferred script. It runs after the DOM is parsed, in this order: header/menu, disclosures, project filters, project hash links, active-section observer, contact form, scroll reveals, language links, storage helpers, visitor greeting, GitHub feed, theme. Each block is commented. `isArabic` (from `<html lang>`) selects every user-facing string, so one script serves both pages.
+`script.js` is a classic deferred script. It runs after the DOM is parsed, in this order: header/menu, disclosures, project filters, project hash links, active-section observer, contact form, scroll reveals, language links, storage helpers, visitor greeting, GitHub feed, command palette, theme. Each block is commented. `isArabic` (from `<html lang>`) selects every user-facing string, so one script serves both pages.
 
 ## 2. API integration: GitHub repositories (A3 §2)
 
@@ -170,6 +170,15 @@ Elements from the owner's brand guidelines are integrated without changing the s
 
 Accessibility and Best Practices are 100 on every run. SEO went from 91 to 100 after the `hreflang` links were made absolute.
 
+**On the live GitHub Pages site (Assignment 4, 2026-11-28),** which adds HTTPS, gzip and caching headers:
+
+| Page | Mobile | Desktop | Accessibility · Best Practices · SEO |
+| --- | --- | --- | --- |
+| `en.html` | 89, 95, 100 (three runs; LCP 1.1–1.9 s, CLS 0–0.04) | 98 | 100 · 100 · 100 |
+| `index.html` | 99 (LCP 1.4 s, CLS 0) | 100 | 100 · 100 · 100 |
+
+Mobile scores vary between runs because of network timing to GitHub Pages and the GitHub API. The layout metrics stay stable.
+
 | Change | Effect |
 | --- | --- |
 | **Removed the layout shift.** Without JavaScript the mobile nav sits in the page flow, and `script.js` then collapses it into the menu button. The whole page jumped up 278px (CLS 0.338). The inline `<head>` script now adds `.js` to `<html>`, and CSS applies the compact header and reserves the visitor card's space from the first paint. | CLS 0.338 → 0–0.015 |
@@ -213,17 +222,17 @@ npm run test:chromium       # quicker single-browser run
 npm run test:report         # open the last HTML report
 ```
 
-**Results (2026-11-28, Playwright 1.64.1):** 1,320 tests, **1,187 passed, 0 failed, 0 flaky**. The 133 skips are deliberate: layout-specific tests skip on the other layout, the overflow matrix runs in Chromium only, and Arabic-only checks skip on the English page.
+**Results (2026-11-28, Playwright 1.64.1, Assignment 4):** 1,380 tests, **1,247 passed, 0 failed, 0 flaky**. The 133 skips are deliberate: layout-specific tests skip on the other layout, the overflow matrix runs in Chromium only, and Arabic-only checks skip on the English page.
 
 **The GitHub API is mocked in every test.** `tests/fixtures.js` extends Playwright's `test` with an automatic fixture that answers `https://api.github.com/**` with fixed data (8 visible repos plus a fork, an archived repo and the profile repo, which must be skipped). Runs are deterministic, work offline, and never use up the real rate limit. Error specs override the route with 500, 403-rate-limit and network-failure responses.
 
 | Project | Engine / device | Passed | Skipped |
 | --- | --- | --- | --- |
-| chromium | Desktop Chrome | 247 | 17 |
-| firefox | Desktop Firefox | 237 | 27 |
-| webkit | Desktop Safari | 237 | 27 |
-| mobile-chrome | Pixel 7 | 233 | 31 |
-| mobile-safari | iPhone 14 | 233 | 31 |
+| chromium | Desktop Chrome | 259 | 17 |
+| firefox | Desktop Firefox | 249 | 27 |
+| webkit | Desktop Safari | 249 | 27 |
+| mobile-chrome | Pixel 7 | 245 | 31 |
+| mobile-safari | iPhone 14 | 245 | 31 |
 
 | Spec | Covers |
 | --- | --- |
@@ -237,6 +246,7 @@ npm run test:report         # open the last HTML report
 | `brand.spec.js` | Chip diamonds; timeline markers and rail; Western digits in Arabic; touch icon and 1200×630 previews; the Echo pattern stays on the end side, hidden below 1280px, never overlapping hero text (mutation-checked), and follows the theme; logo-only header below 390px; one announcement per typing pause; bidi-isolated query; rapid theme toggles. |
 | `github.spec.js` (A3) | First six repos in order, skipping forks, archives and the profile repo; Show all / Show fewer; language filter then sort by stars; name and newest sorts; language options built from data with counts; remembered view after reload; 15-minute cache (one request across two loads); API text rendered as text, not HTML; HTTP 500 message and Try again recovery; rate-limit message with reset time; network failure; stale-cache fallback note; Arabic copy with Western digits. |
 | `visitor.spec.js` (A3) | First-visit greeting and count; empty and invalid names rejected without saving; save → greeting, contact pre-fill, persists after reload, reload is not a new visit; second tab counts as visit 2 and says welcome back; Forget clears storage and the field; corrupted stored name ignored; timer shows 01:05 after 65 s (fake clock); Arabic name and greeting. |
+| `palette.spec.js` (A4) | Shortcut and button open it with groups listed; Esc closes and restores focus (WebKit too); fuzzy match; project-by-tag and repository search; empty state and result count; arrow wrap-around; theme action via Enter; section focus and URL; opening a filtered-out project; repository in a new tab; language action; Arabic labels and queries. |
 
 **Bugs found by the suite and fixed:** in Firefox and WebKit, following a link to a filtered-out project didn't scroll to it. In WebKit, the theme-color tag could be left empty on load. Both are now regression tests.
 
@@ -250,3 +260,47 @@ npm run test:report         # open the last HTML report
 - The visitor name and counters are per browser. Clearing site data resets them.
 - Below 390px the header shows the logo without the name, because three controls leave no room. The full name is the hero heading right below.
 - Automated tests don't replace a manual screen-reader pass or testing on physical devices.
+
+## 15. Command palette (Assignment 4 innovation)
+
+A keyboard launcher for the whole site, in the style of code editors. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac), or the **Quick actions** button in the hero. Type to filter, use the arrow keys to move, <kbd>Enter</kbd> to run and <kbd>Esc</kbd> to close.
+
+| Group | Items | What running one does |
+| --- | --- | --- |
+| Actions | Switch to dark/light theme (label follows the current theme), switch language, email me | Clicks the theme toggle; follows the language link (keeping the current section); opens `mailto:` |
+| Go to | Top of page, Projects, Fresh from GitHub, About me, Contact | Scrolls to the section and moves focus to it, like the header links |
+| Projects | Every project card, searchable by its tags too (e.g. "flutter" → Refit) | Sets the project's hash, so the existing hash logic resets filters if needed and opens its notes |
+| GitHub repositories | Every repository from the live feed (fresh or cached), newest first | Opens it on GitHub in a new tab (`noopener`) |
+
+**Structure and accessibility.**
+
+- The palette is a native `<dialog>` opened with `showModal()`. This gives a real modal: the page behind is inert, focus is trapped, and <kbd>Esc</kbd> closes it. A click on the backdrop also closes it.
+- The search field is a `role="combobox"` controlling a `role="listbox"`. Results are `role="option"` elements in labelled `role="group"`s. Focus never leaves the input. `aria-activedescendant` points at the highlighted option, and `aria-selected` marks it, so screen readers announce each option as the arrows move.
+- A visually hidden polite status announces the number of results ("3 results" / "النتائج: 3").
+- On close, focus returns to where it was. This is done explicitly, because Safari doesn't focus a button when it is clicked, so the dialog's built-in restoration has nothing to return to.
+- Running an item closes the dialog *first* and then acts. Otherwise the dialog's focus restoration would undo the focus move to a section.
+- The shortcut hint shows ⌘K on Apple devices and Ctrl K elsewhere. On touch-only screens (`hover: none`) the key hints are hidden. Browsers without `<dialog>` simply don't show the button.
+
+**Matching (`termScore()` / `filterPalette()`).** The query is normalized with the same `normalizeSearch()` as the project search, so case, Latin accents and Arabic diacritics are ignored. Each word is scored against the item's label and hidden keywords (for example "theme dark light المظهر"):
+
+| Score | Rule | Example |
+| --- | --- | --- |
+| 4 | The text starts with the word | "con" → "Contact" |
+| 3 | A word in the text starts with it | "me" → "Email me" |
+| 2 | It appears anywhere | "hub" → "Fresh from GitHub" |
+| 1 | Its letters appear in order | "thm" → "Switch to dark theme" |
+| 0 | No match (hidden) | |
+
+Every word must match. Groups keep a fixed order, and inside a group the best scores come first. The items are rebuilt each time the palette opens, so it always reflects the current theme and any repositories that have loaded since.
+
+**Code.** `js/script.js`, section "Command palette": `buildPaletteItems()` → `filterPalette()` → `renderPalette()` / `setPaletteActive()` → `runPaletteItem()`. Results are built with `createElement`/`textContent`; repository names from the API are never parsed as HTML. Styles are in `css/styles.css` §12d and reuse the existing tokens (the selected row uses the primary action colors, and the diamond marker matches the chips).
+
+**Tests.** `tests/palette.spec.js` covers: shortcut and button opening; groups; Esc with focus restore (including WebKit); fuzzy match; project-by-tag and repository search; empty state and result count; arrow wrap-around; the theme action via Enter; section focus and URL; opening a filtered-out project; a repository in a new tab; the language action; and Arabic labels and queries.
+
+## 16. Deployment and compatibility (Assignment 4)
+
+- **Live site:** <https://web-engineering-kfupm.github.io/202372990-BahaaNajjar-assignment4/> (Arabic) and [`en.html`](https://web-engineering-kfupm.github.io/202372990-BahaaNajjar-assignment4/en.html) (English).
+- **Hosting:** GitHub Pages serves the `main` branch root (*Settings → Pages → Deploy from a branch*). There is no build step: a push to `main` redeploys within about a minute. Pages serves HTTPS with gzip compression and caching headers, which the local test server doesn't.
+- **Absolute URLs:** `canonical`, `hreflang` (with `x-default`), `og:url` and `og:image` point at the live address, so search engines and link previews (WhatsApp, LinkedIn, X) work. If the site moves, update them in both HTML files.
+- **Compatibility evidence:** the Playwright suite runs every feature on Chromium, Firefox and WebKit (Safari's engine), and on Pixel 7 and iPhone 14 device profiles, with touch and mobile viewports. The quality spec checks for horizontal overflow from 360px to 1440px in both languages and both themes.
+- **Presentation:** `presentation/slides.pdf` (source `slides.html`) and the speaker script `presentation/script.md` follow the required structure. `presentation/demo-video.mp4` is the recorded presentation.
