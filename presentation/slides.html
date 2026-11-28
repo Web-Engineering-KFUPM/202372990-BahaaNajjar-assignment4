@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Portfolio Final Presentation</title>
+<style>
+  :root {
+    --canvas: #f7f7f7;
+    --surface: #fff;
+    --text: #1a1a1a;
+    --muted: #545454;
+    --border: #e3e3e3;
+    --black: #000;
+    --chalk: #f1f1f1;
+    --chalk-muted: #a8a8a8;
+    --line-dark: #2a2a2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: #d6d6d6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: var(--canvas);
+    padding: 56px 80px 56px;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+    margin: 0 auto 32px;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  @media print {
+    html, body { background: none; }
+    .slide { margin: 0; }
+  }
+
+  /* dark variant */
+  .slide.dark { background: var(--black); color: var(--chalk); }
+  .slide.dark .muted, .slide.dark .lead { color: var(--chalk-muted); }
+  .slide.dark .pill { border-color: var(--line-dark); color: var(--chalk); background: transparent; }
+  .slide.dark .pill.solid { background: var(--chalk); color: var(--black); border-color: var(--chalk); }
+
+  /* top bar */
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 40px; font-size: 15px; color: var(--muted);
+  }
+  .slide.dark .top { color: var(--chalk-muted); }
+  .top .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+  .mark { width: 10px; height: 10px; background: currentColor; transform: rotate(45deg); display: inline-block; }
+  .pageno {
+    position: absolute; right: 80px; bottom: 36px;
+    font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .slide.dark .pageno { color: var(--chalk-muted); }
+
+  /* type */
+  h1 {
+    font-size: 104px; font-weight: 800; letter-spacing: -0.05em; line-height: 0.95;
+  }
+  h2 {
+    font-size: 54px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02;
+  }
+  h3 {
+    font-size: 24px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15;
+  }
+  .lead { font-size: 23px; line-height: 1.4; color: var(--muted); letter-spacing: -0.01em; }
+  .muted { color: var(--muted); }
+  .eyebrow {
+    font-size: 14px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+  }
+  .slide.dark .eyebrow { color: var(--chalk-muted); }
+
+  /* pills */
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 15px; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
+  }
+  .pill.solid { background: var(--text); color: #fff; border-color: var(--text); }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 28px 30px;
+  }
+  .card.ink { background: var(--text); color: #fff; border-color: var(--text); }
+  .card.ink .muted { color: #b5b5b5; }
+
+  /* diamond lists */
+  ul.dl { list-style: none; }
+  ul.dl li {
+    position: relative; padding-left: 28px; font-size: 21px; line-height: 1.38; margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  ul.dl li::before {
+    content: ""; position: absolute; left: 3px; top: calc(0.69em - 4px);
+    width: 8px; height: 8px; background: currentColor; transform: rotate(45deg);
+  }
+  ul.dl.sm li { font-size: 18px; margin-bottom: 9px; padding-left: 24px; }
+  ul.dl.sm li::before { width: 7px; height: 7px; top: calc(0.69em - 3.5px); }
+  ul.dl li b { font-weight: 700; }
+  ul.dl.ch li { font-size: 20px; margin-bottom: 18px; }
+  ul.dl.ch li span.muted { font-size: 17px; margin-top: 2px; }
+  ul.dl li span.muted { display: block; font-size: 0.86em; }
+
+  /* layout helpers */
+  .row { display: flex; gap: 24px; }
+  .col { display: flex; flex-direction: column; }
+  .grow { flex: 1; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  /* big numbers */
+  .num { font-size: 64px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 0.5em; letter-spacing: -0.03em; font-weight: 750; }
+  .stat-label { font-size: 17px; line-height: 1.35; color: var(--muted); margin-top: 10px; }
+  .card.ink .stat-label { color: #b5b5b5; }
+
+  /* echo pattern */
+  .echo { position: absolute; pointer-events: none; }
+
+  /* ---------- slide-specific ---------- */
+  .title-meta { display: flex; gap: 48px; font-size: 18px; line-height: 1.5; }
+  .title-meta .k { color: var(--chalk-muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 650; display: block; margin-bottom: 4px; }
+
+  .timeline { position: relative; }
+  .timeline .rail {
+    position: absolute; left: 0; right: 0; top: 14px; height: 1px; background: #cfcfcf;
+  }
+  .timeline .tick {
+    width: 14px; height: 14px; background: var(--text); transform: rotate(45deg);
+    margin: 7px 0 26px 4px; position: relative;
+  }
+  .timeline .card { padding: 24px 24px; height: 340px; }
+  .timeline .tag { font-size: 44px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .timeline h3 { margin: 10px 0 18px; }
+
+  .step { display: flex; flex-direction: column; gap: 10px; padding: 24px 26px; }
+  .step .n { font-size: 15px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+  .step h3 { font-size: 23px; }
+  .step p { font-size: 17px; line-height: 1.4; color: var(--muted); }
+
+  .arch { display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; align-items: stretch; }
+  .arch .arrow { display: flex; align-items: center; justify-content: center; color: #9a9a9a; font-size: 26px; }
+  .arch .stack { display: flex; flex-direction: column; gap: 14px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 22px; }
+  .box .t { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .box .d { font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .box.ink { background: var(--text); border-color: var(--text); color: #fff; }
+  .box.ink .d { color: #b5b5b5; }
+
+  .flow { display: flex; flex-direction: column; gap: 12px; }
+  .flow .fstep { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+  .flow .fn {
+    width: 44px; height: 44px; border-radius: 999px; background: var(--text); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 750; font-size: 17px;
+  }
+  .flow .ft { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; padding-top: 2px; }
+  .flow .fd { font-size: 16px; color: var(--muted); line-height: 1.35; margin-top: 3px; }
+
+  .btn-mock {
+    display: inline-flex; align-items: center; padding: 10px 20px; border-radius: 999px;
+    background: var(--text); color: #fff; font-weight: 650; font-size: 16px;
+  }
+
+  /* palette mock */
+  .palette {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    overflow: hidden; width: 100%;
+  }
+  .palette .input {
+    display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-bottom: 1px solid var(--border);
+    font-size: 21px;
+  }
+  .palette .input .caret { width: 2px; height: 24px; background: var(--text); margin-left: -10px; }
+  .palette .kbd {
+    font-size: 13px; font-weight: 650; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted);
+    background: var(--canvas);
+  }
+  .palette .group { padding: 12px 12px 4px; }
+  .palette .glabel { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; color: var(--muted); padding: 6px 14px 8px; }
+  .palette .opt {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px; border-radius: 14px; font-size: 18px;
+  }
+  .palette .opt .l { display: flex; align-items: center; gap: 14px; }
+  .palette .opt .l .mark { width: 8px; height: 8px; }
+  .palette .opt.sel { background: var(--text); color: #fff; }
+  .palette .opt.sel .kbd { background: transparent; color: #ddd; border-color: #555; }
+  .palette .foot {
+    display: flex; gap: 22px; padding: 14px 24px; border-top: 1px solid var(--border);
+    font-size: 14px; color: var(--muted); background: var(--canvas);
+  }
+  .palette .foot span { display: flex; align-items: center; gap: 8px; }
+  mark.hit { background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+  .col-card h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .col-card .count { font-size: 14px; font-weight: 700; color: var(--muted); }
+  .card.ink .count { color: #b5b5b5; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide dark">
+  <svg class="echo" width="640" height="640" viewBox="0 0 640 640" style="left:790px; top:20px" aria-hidden="true">
+    <g fill="none" stroke="#242424" stroke-width="1.5">
+      <circle cx="320" cy="320" r="50"/><circle cx="320" cy="320" r="95"/><circle cx="320" cy="320" r="140"/>
+      <circle cx="320" cy="320" r="185"/><circle cx="320" cy="320" r="225"/>
+    </g>
+    <rect x="312" y="312" width="16" height="16" fill="#f1f1f1" transform="rotate(45 320 320)"/>
+  </svg>
+  <div class="top"><span class="brand"><span class="mark"></span>Bahaa Najjar</span><span>SWE363 · Web Engineering · KFUPM</span></div>
+  <div class="col grow" style="justify-content:center; gap:28px; position:relative">
+    <div class="pills"><span class="pill solid">Assignment 4</span><span class="pill">Final presentation</span></div>
+    <h1>Personal<br>Portfolio</h1>
+    <p class="lead" style="max-width:760px">A bilingual web app that shows real shipped work and keeps itself current with live GitHub data.</p>
+  </div>
+  <div class="title-meta">
+    <div><span class="k">Student</span>Bahaa Najjar · 202372990</div>
+    <div><span class="k">GitHub</span>0xffvirus</div>
+    <div><span class="k">Live site</span>web-engineering-kfupm.github.io/202372990-BahaaNajjar-assignment4</div>
+  </div>
+</section>
+
+<!-- 2 · Overview & motivation -->
+<section class="slide">
+  <div class="top"><span class="pill">01 · Introduction</span><span class="brand"><span class="mark"></span>Overview &amp; motivation</span></div>
+  <div class="row grow" style="gap:56px">
+    <div class="col" style="flex:1.15">
+      <h2>One place for real,<br>shipped work.</h2>
+      <p class="lead" style="margin:20px 0 30px">Objectives for the final portfolio:</p>
+      <ul class="dl">
+        <li>Show real products, not class exercises</li>
+        <li>Arabic and English, with proper RTL</li>
+        <li>Stay current on its own with live GitHub data</li>
+        <li>Fast, accessible, and works without JavaScript</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:1; justify-content:center">
+      <div class="card" style="padding:34px">
+        <div class="eyebrow">Why I built it</div>
+        <p style="font-size:22px; line-height:1.4; margin:14px 0 24px; letter-spacing:-0.015em">I'm Co-Founder &amp; CTO at ByteVectors. I build web products, mobile apps and games, and I wanted them in one place, in both of my languages.</p>
+        <div class="pills">
+          <span class="pill">Fix My Bad Resume</span><span class="pill">Sanad</span><span class="pill">Unis Market</span>
+          <span class="pill">Refit</span><span class="pill">Last Trial · Steam</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="pageno">02</span>
+</section>
+
+<!-- 3 · Feature tour -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>Feature tour</span></div>
+  <h2>Four assignments, one product.</h2>
+  <div class="timeline" style="margin-top:36px">
+    <div class="rail"></div>
+    <div class="grid4">
+      <div><div class="tick"></div><div class="card">
+        <div class="tag">A1</div><h3>Foundation</h3>
+        <ul class="dl sm"><li>Bilingual portfolio</li><li>Arabic RTL + English</li><li>Responsive layout</li></ul>
+      </div></div>
+      <div><div class="tick"></div><div class="card">
+        <div class="tag">A2</div><h3>Interaction</h3>
+        <ul class="dl sm"><li>Filter + live search, diacritic-insensitive</li><li>Saved light / dark theme</li><li>Form validation</li><li>Echo pattern brand</li></ul>
+      </div></div>
+      <div><div class="tick"></div><div class="card">
+        <div class="tag">A3</div><h3>Live data</h3>
+        <ul class="dl sm"><li>Fresh from GitHub feed</li><li>Filter, 4 sorts, cache</li><li>Visitor card with greeting and timer</li></ul>
+      </div></div>
+      <div><div class="tick"></div><div class="card ink">
+        <div class="tag">A4</div><h3>Polish</h3>
+        <ul class="dl sm"><li>Command palette, ⌘K</li><li>Lighthouse tuning</li><li>1,247 e2e test runs</li><li>22 MB → 1 MB assets</li></ul>
+      </div></div>
+    </div>
+  </div>
+  <span class="pageno">03</span>
+</section>
+
+<!-- 4 · Live demo agenda -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>Live demo</span></div>
+  <div class="row" style="align-items:flex-end; justify-content:space-between">
+    <h2>Live demo</h2>
+    <span class="pill solid">Live site · GitHub Pages</span>
+  </div>
+  <div class="grid3" style="margin-top:36px">
+    <div class="card step"><span class="n">01</span><h3>Arabic → English</h3><p>RTL by default, one click to the English page.</p></div>
+    <div class="card step"><span class="n">02</span><h3>Saved theme</h3><p>Switch to dark, reload, it stays.</p></div>
+    <div class="card step"><span class="n">03</span><h3>Filter + search</h3><p>Filter chips and live search on projects.</p></div>
+    <div class="card step"><span class="n">04</span><h3>GitHub feed</h3><p>Language filter, sort by stars, offline message.</p></div>
+    <div class="card step"><span class="n">05</span><h3>Visitor card</h3><p>Save a name, get greeted, form pre-fills.</p></div>
+    <div class="card step ink" style="background:var(--text); color:#fff"><span class="n" style="color:#b5b5b5">06</span><h3>⌘K palette</h3><p style="color:#b5b5b5">Theme, language, projects and repos from the keyboard.</p></div>
+  </div>
+  <span class="pageno">04</span>
+</section>
+
+<!-- 5 · Architecture -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>Architecture</span></div>
+  <h2>Plain HTML, CSS and JavaScript.</h2>
+  <p class="lead" style="margin-top:14px">No framework, no build step, no runtime dependencies.</p>
+  <div class="arch" style="margin-top:34px">
+    <div class="stack">
+      <div class="eyebrow">Pages</div>
+      <div class="box"><div class="t">index.html</div><div class="d">Arabic · RTL · default</div></div>
+      <div class="box"><div class="t">en.html</div><div class="d">English · LTR</div></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stack">
+      <div class="eyebrow">Shared</div>
+      <div class="box"><div class="t">styles.css</div><div class="d">Design tokens, light + dark</div></div>
+      <div class="box ink"><div class="t">script.js</div><div class="d">One deferred script, enhances only</div></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stack">
+      <div class="eyebrow">Platform</div>
+      <div class="box"><div class="t">GitHub REST API</div><div class="d">Public repos, unauthenticated</div></div>
+      <div class="box"><div class="t">Browser APIs</div><div class="d">Storage, Page Visibility, AbortController</div></div>
+    </div>
+  </div>
+  <div class="pills" style="margin-top:auto; margin-bottom:8px">
+    <span class="pill solid">Progressive enhancement</span>
+    <span class="pill">All content works without JS</span>
+    <span class="pill">0 runtime dependencies</span>
+  </div>
+  <span class="pageno">05</span>
+</section>
+
+<!-- 6 · GitHub feed -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>Deep dive · GitHub feed</span></div>
+  <h2>Fresh from GitHub.</h2>
+  <p class="lead" style="margin-top:12px">Live data that fails gracefully.</p>
+  <div class="row grow" style="margin-top:32px; gap:28px; margin-bottom:44px">
+    <div class="flow" style="flex:1.1">
+      <div class="fstep"><div class="fn">1</div><div><div class="ft">Check the cache</div><div class="fd">15 minutes in localStorage, under the 60 requests/hour limit</div></div></div>
+      <div class="fstep"><div class="fn">2</div><div><div class="ft">Fetch with a timeout</div><div class="fd">8 seconds via AbortController, skeleton cards meanwhile</div></div></div>
+      <div class="fstep"><div class="fn">3</div><div><div class="ft">Render safely</div><div class="fd">API text always set with textContent, so no XSS</div></div></div>
+      <div class="fstep"><div class="fn">4</div><div><div class="ft">Explore</div><div class="fd">Language filter with counts, 4 sort orders, remembered view</div></div></div>
+    </div>
+    <div class="card" style="flex:1; display:flex; flex-direction:column">
+      <div class="eyebrow">When it fails</div>
+      <div class="pills" style="margin:18px 0 22px">
+        <span class="pill">Offline</span><span class="pill">Timeout</span>
+        <span class="pill">Rate limit · shows reset time</span><span class="pill">Server error</span>
+      </div>
+      <p style="font-size:19px; line-height:1.4; letter-spacing:-0.01em">Each one gets its own friendly message. If a refresh fails, the last saved list stays on screen.</p>
+      <div style="margin-top:auto"><span class="btn-mock">Try again</span></div>
+    </div>
+  </div>
+  <span class="pageno">06</span>
+</section>
+
+<!-- 7 · Command palette -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>A4 innovation</span></div>
+  <div class="row grow" style="gap:56px">
+    <div class="col" style="flex:1">
+      <h2>The whole site,<br>one shortcut away.</h2>
+      <div class="pills" style="margin:22px 0 28px"><span class="pill solid">Ctrl + K</span><span class="pill solid">⌘K</span><span class="pill">Quick actions button</span></div>
+      <ul class="dl">
+        <li>Jump to sections, toggle theme, switch language</li>
+        <li>Search projects and open GitHub repos</li>
+        <li>Fuzzy matching, arrow keys, Enter, Esc</li>
+        <li>Dialog + combobox / listbox semantics</li>
+        <li>Works in Arabic and English</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:1; justify-content:center">
+      <div class="palette" aria-hidden="true">
+        <div class="input"><span class="kbd">⌘K</span><span>thm</span><span class="caret"></span></div>
+        <div class="group">
+          <div class="glabel">Actions</div>
+          <div class="opt sel"><span class="l"><span class="mark"></span><span>Switch to dark <mark class="hit">th</mark>e<mark class="hit">m</mark>e</span></span><span class="kbd">Enter</span></div>
+          <div class="opt"><span class="l"><span class="mark"></span>Switch to العربية</span></div>
+        </div>
+        <div class="group" style="padding-bottom:12px">
+          <div class="glabel">Go to</div>
+          <div class="opt"><span class="l"><span class="mark"></span>Projects</span></div>
+          <div class="opt"><span class="l"><span class="mark"></span>Fresh from GitHub</span></div>
+        </div>
+        <div class="foot"><span><span class="kbd">↑ ↓</span>Move</span><span><span class="kbd">Enter</span>Select</span><span><span class="kbd">Esc</span>Close</span></div>
+      </div>
+    </div>
+  </div>
+  <span class="pageno">07</span>
+</section>
+
+<!-- 8 · Quality -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>Testing · performance · accessibility</span></div>
+  <h2>Measured, not guessed.</h2>
+  <div class="grid3" style="margin-top:32px">
+    <div class="card"><div class="num">100</div><div class="stat-label">Lighthouse Accessibility</div></div>
+    <div class="card"><div class="num">100</div><div class="stat-label">Lighthouse Best Practices</div></div>
+    <div class="card"><div class="num">91–97</div><div class="stat-label">Performance on mobile, 100 on desktop</div></div>
+    <div class="card"><div class="num">0.34 → 0</div><div class="stat-label">Mobile CLS, compact header applied before first paint</div></div>
+    <div class="card"><div class="num">~1 <small>MB</small></div><div class="stat-label">Assets, down from ~22 MB. Portrait 504 KB PNG → 36 KB WebP</div></div>
+    <div class="card ink"><div class="num">1,247</div><div class="stat-label">Playwright test runs, all passing, GitHub API mocked</div></div>
+  </div>
+  <div class="pills" style="margin-top:22px">
+    <span class="pill">Chromium</span><span class="pill">Firefox</span><span class="pill">WebKit</span><span class="pill">Pixel 7</span><span class="pill">iPhone 14</span>
+  </div>
+  <span class="pageno">08</span>
+</section>
+
+<!-- 9 · AI integration -->
+<section class="slide">
+  <div class="top"><span class="pill">02 · Technical demonstration</span><span class="brand"><span class="mark"></span>AI integration</span></div>
+  <h2>AI as a pair, not an autopilot.</h2>
+  <div class="row" style="margin-top:34px; gap:28px; align-items:stretch">
+    <div class="col" style="flex:1.2; gap:22px">
+      <div class="pills"><span class="pill solid">Claude Code</span><span class="pill solid">Claude Opus 5.5</span></div>
+      <div class="pills">
+        <span class="pill">Planning</span><span class="pill">Implementation</span><span class="pill">Test suite</span>
+        <span class="pill">Performance debugging</span><span class="pill">Documentation</span><span class="pill">Slides</span>
+      </div>
+      <div class="card" style="margin-top:6px">
+        <div class="eyebrow">Highlight</div>
+        <p style="font-size:21px; line-height:1.4; margin-top:12px; letter-spacing:-0.015em">It found the source of the layout shift by measuring it with the PerformanceObserver layout-shift API, instead of guessing.</p>
+      </div>
+    </div>
+    <div class="card ink" style="flex:1">
+      <div class="eyebrow" style="color:#b5b5b5">Accountability</div>
+      <ul class="dl" style="margin-top:20px">
+        <li>Every change reviewed and tested by me</li>
+        <li>“Assisted-by” trailers in commit messages</li>
+        <li>AI usage report with a usage log and a declaration</li>
+      </ul>
+    </div>
+  </div>
+  <span class="pageno">09</span>
+</section>
+
+<!-- 10 · Challenges -->
+<section class="slide">
+  <div class="top"><span class="pill">03 · Technical deep dive</span><span class="brand"><span class="mark"></span>Challenges</span></div>
+  <h2>What I solved, and what's left.</h2>
+  <div class="grid3" style="margin-top:30px; flex:1; margin-bottom:28px">
+    <div class="card ink col-card">
+      <h3>Resolved <span class="count">4</span></h3>
+      <ul class="dl ch">
+        <li><b>Layout shift</b><span class="muted">Mobile CLS 0.34 → 0</span></li>
+        <li><b>Blocked storage crash</b><span class="muted">Found by tests, now guarded</span></li>
+        <li><b>API rate limit</b><span class="muted">15-min cache + stale fallback</span></li>
+        <li><b>Heavy assets</b><span class="muted">~22 MB → ~1 MB, WebP srcset</span></li>
+      </ul>
+    </div>
+    <div class="card col-card">
+      <h3>Unresolved <span class="count">3</span></h3>
+      <ul class="dl ch">
+        <li><b>Contact form</b><span class="muted">Frontend demo, no email backend</span></li>
+        <li><b>Unauthenticated feed</b><span class="muted">Could hit the hourly limit</span></li>
+        <li><b>Visual regressions</b><span class="muted">No automated screenshot tests yet</span></li>
+      </ul>
+    </div>
+    <div class="card col-card">
+      <h3>Future work <span class="count">4</span></h3>
+      <ul class="dl ch">
+        <li><b>Contact backend</b><span class="muted">A serverless function</span></li>
+        <li><b>Blog and case studies</b><span class="muted">Deeper project pages</span></li>
+        <li><b>PWA</b><span class="muted">Offline mode</span></li>
+        <li><b>Visual regression tests</b><span class="muted">Catch layout changes</span></li>
+      </ul>
+    </div>
+  </div>
+  <span class="pageno">10</span>
+</section>
+
+<!-- 11 · Innovation + lessons -->
+<section class="slide">
+  <div class="top"><span class="pill">03 · Technical deep dive</span><span class="brand"><span class="mark"></span>Innovation &amp; lessons</span></div>
+  <div class="grid2 grow" style="gap:28px; margin-bottom:28px">
+    <div class="col">
+      <h2 style="font-size:46px">Innovative solutions</h2>
+      <div class="card grow" style="margin-top:26px">
+        <ul class="dl">
+          <li>A bilingual command palette</li>
+          <li>Arabic search that ignores diacritics</li>
+          <li>A timer that only counts while the tab is visible</li>
+          <li>Unicode-aware name validation</li>
+          <li>Tests that mock GitHub automatically</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <h2 style="font-size:46px">Lessons learned</h2>
+      <div class="card ink grow" style="margin-top:26px">
+        <ul class="dl">
+          <li>Content revealed by JS shifts layout, so reserve space before paint</li>
+          <li>Design the error states for every external API</li>
+          <li>Mock external services in tests</li>
+          <li>Measure with Lighthouse before guessing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <span class="pageno">11</span>
+</section>
+
+<!-- 12 · Conclusion -->
+<section class="slide dark">
+  <svg class="echo" width="640" height="640" viewBox="0 0 640 640" style="right:-260px; bottom:-320px" aria-hidden="true">
+    <g fill="none" stroke="#1d1d1d" stroke-width="1.5">
+      <circle cx="320" cy="320" r="60"/><circle cx="320" cy="320" r="110"/><circle cx="320" cy="320" r="160"/>
+      <circle cx="320" cy="320" r="210"/><circle cx="320" cy="320" r="260"/><circle cx="320" cy="320" r="310"/>
+    </g>
+  </svg>
+  <div class="top"><span class="pill">04 · Conclusion</span><span class="brand"><span class="mark"></span>Bahaa Najjar</span></div>
+  <h1 style="font-size:96px">Thank you.</h1>
+  <div class="grid4" style="margin-top:44px; position:relative">
+    <div><div class="num">2</div><div class="stat-label" style="color:var(--chalk-muted)">Languages, Arabic RTL + English</div></div>
+    <div><div class="num">100</div><div class="stat-label" style="color:var(--chalk-muted)">Accessibility and Best Practices</div></div>
+    <div><div class="num">1,247</div><div class="stat-label" style="color:var(--chalk-muted)">Test runs across 5 browsers and devices</div></div>
+    <div><div class="num">0</div><div class="stat-label" style="color:var(--chalk-muted)">Frameworks, build steps or runtime dependencies</div></div>
+  </div>
+  <div style="margin-top:auto; position:relative">
+    <div class="eyebrow" style="margin-bottom:12px">Next</div>
+    <div class="pills"><span class="pill">Contact backend</span><span class="pill">Case studies</span><span class="pill">PWA / offline</span><span class="pill">Visual regression tests</span></div>
+    <div class="title-meta" style="margin-top:30px">
+      <div><span class="k">Live site</span>web-engineering-kfupm.github.io/202372990-BahaaNajjar-assignment4</div>
+      <div><span class="k">GitHub</span>0xffvirus</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
