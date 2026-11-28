@@ -117,7 +117,18 @@
         </p>
         <div class="action-group">
           <a class="button button-primary" href="#projects">View my work</a
-          ><a class="button button-secondary" href="#contact">Contact me</a>
+          ><a class="button button-secondary" href="#contact">Contact me</a
+          ><button
+            class="button button-secondary palette-trigger"
+            type="button"
+            id="palette-open"
+            aria-haspopup="dialog"
+            aria-controls="palette"
+            aria-keyshortcuts="Control+K Meta+K"
+            hidden
+          >
+            Quick actions <kbd id="palette-shortcut" dir="ltr">Ctrl K</kbd>
+          </button>
         </div>
 
         <!-- Visitor greeting: script.js remembers the name and visit count and
@@ -868,6 +879,37 @@
         </div>
       </section>
     </main>
+    <!-- Command palette (Assignment 4): script.js fills the results and opens
+         it with Ctrl/⌘+K or the "Quick actions" button. -->
+    <dialog class="palette" id="palette" aria-labelledby="palette-title">
+      <h2 class="visually-hidden" id="palette-title">Quick actions</h2>
+      <div class="palette-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="palette-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search sections, actions, projects and repositories"
+          placeholder="Type a command or search…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="Results"></div>
+      <p class="palette-empty" id="palette-empty" hidden>No matches. Try “theme”, “contact” or a project name.</p>
+      <p class="visually-hidden" id="palette-status" role="status" aria-live="polite"></p>
+      <div class="palette-footer" aria-hidden="true">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Move</span>
+        <span><kbd>Enter</kbd> Select</span>
+        <span><kbd>Esc</kbd> Close</span>
+      </div>
+    </dialog>
     <footer class="site-footer container">
       <a class="footer-identity" href="#top"
         ><span class="brand-mark brand-mark-light" aria-hidden="true"
@@ -899,4 +941,3 @@
       </div>
     </footer>
   </body>
-</html>

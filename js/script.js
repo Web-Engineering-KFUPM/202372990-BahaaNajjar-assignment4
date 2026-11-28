@@ -973,6 +973,282 @@ document.querySelector("#repo-retry").addEventListener("click", () =>
 );
 loadRepos();
 
+/* ------------------------------------------------------------------------
+ * Command palette (Assignment 4 innovation)
+ * Ctrl+K / ⌘K (or the "Quick actions" button) opens a native modal <dialog>,
+ * which gives focus trapping, Esc to close and an inert background for free.
+ * The input is a combobox that drives a listbox through aria-activedescendant,
+ * so focus stays in the input while the arrow keys move the highlight.
+ * Items are rebuilt on every open, so they reflect the current theme and the
+ * GitHub repositories once they have loaded.
+ * ---------------------------------------------------------------------- */
+const paletteCopy = isArabic
+  ? {
+      groups: { actions: "إجراءات", sections: "انتقل إلى", projects: "المشاريع", repos: "مستودعات GitHub" },
+      dark: "التبديل إلى الوضع الداكن",
+      light: "التبديل إلى الوضع الفاتح",
+      language: "عرض الموقع بالإنجليزية (English)",
+      email: "راسلني عبر البريد الإلكتروني",
+      sections: [
+        ["top", "أعلى الصفحة", "البداية الرئيسية"],
+        ["projects", "المشاريع", "أعمال"],
+        ["github", "جديدي على GitHub", "مستودعات كود"],
+        ["about", "عني", "المهارات الخبرة التعليم"],
+        ["contact", "تواصل معي", "نموذج رسالة"],
+      ],
+      results: (count) => `النتائج: ${count}`,
+    }
+  : {
+      groups: { actions: "Actions", sections: "Go to", projects: "Projects", repos: "GitHub repositories" },
+      dark: "Switch to dark theme",
+      light: "Switch to light theme",
+      language: "Switch to العربية",
+      email: "Email me",
+      sections: [
+        ["top", "Top of page", "home start hero"],
+        ["projects", "Projects", "work portfolio"],
+        ["github", "Fresh from GitHub", "repositories code"],
+        ["about", "About me", "skills experience education"],
+        ["contact", "Contact", "message form talk"],
+      ],
+      results: (count) => `${count} ${count === 1 ? "result" : "results"}`,
+    };
+
+const palette = document.querySelector("#palette");
+const paletteOpen = document.querySelector("#palette-open");
+const paletteInput = document.querySelector("#palette-input");
+const paletteList = document.querySelector("#palette-list");
+const paletteEmpty = document.querySelector("#palette-empty");
+const paletteStatus = document.querySelector("#palette-status");
+let paletteItems = [];
+let paletteMatches = [];
+let paletteActive = 0;
+// Where focus goes back to on close. Safari doesn't focus a clicked button,
+// so the dialog's own focus restoration can't be relied on there.
+let paletteReturnFocus = null;
+
+// Move focus to a section the same way the header links do.
+function goToSection(id) {
+  const target = id === "top" ? document.body : document.getElementById(id);
+  if (id === "top") window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+  else target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth" });
+  const focusTarget = id === "top" ? document.querySelector("#hero-title") : target;
+  focusTarget.tabIndex = -1;
+  focusTarget.focus({ preventScroll: true });
+  history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
+  updateLanguageDestination();
+}
+
+function buildPaletteItems() {
+  const items = [
+    {
+      group: "actions",
+      label: currentTheme === "dark" ? paletteCopy.light : paletteCopy.dark,
+      keywords: "theme dark light mode المظهر داكن فاتح",
+      run: () => themeToggle.click(),
+    },
+    {
+      group: "actions",
+      label: paletteCopy.language,
+      keywords: "language arabic english العربية الإنجليزية لغة",
+      run: () => location.assign(document.querySelector(".language-switch").href),
+    },
+    {
+      group: "actions",
+      label: paletteCopy.email,
+      keywords: "email mail contact البريد",
+      hint: "↗",
+      run: () => location.assign("mailto:0xffvirus@gmail.com"),
+    },
+    ...paletteCopy.sections.map(([id, label, keywords]) => ({
+      group: "sections",
+      label,
+      keywords,
+      run: () => goToSection(id),
+    })),
+    // Projects open their notes through the same hash logic as the cover links.
+    ...projects.map((project) => {
+      const details = project.querySelector(".project-details");
+      return {
+        group: "projects",
+        label: project.querySelector("h3").textContent.trim(),
+        keywords: project.querySelector(".tags").textContent,
+        run: () => {
+          // Setting the same hash fires no hashchange, so open it directly then.
+          if (location.hash === `#${details.id}`) {
+            openProjectDetails(details);
+            details.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "auto" : "smooth" });
+          } else location.hash = details.id;
+        },
+      };
+    }),
+    // Repositories appear once the GitHub feed has data (fresh or cached).
+    ...[...repoState.repos]
+      .sort((a, b) => b.updated.localeCompare(a.updated))
+      .map((repo) => ({
+        group: "repos",
+        label: repo.name,
+        keywords: `${repo.language ?? ""} github`,
+        hint: "↗",
+        run: () => window.open(repo.url, "_blank", "noopener"),
+      })),
+  ];
+  return items.map((item) => ({
+    ...item,
+    search: normalizeSearch(`${item.label} ${item.keywords}`),
+  }));
+}
+
+// Fuzzy score for one term: start of the text > start of a word > anywhere >
+// letters in order (so "thm" finds "theme"). 0 means no match.
+function termScore(term, text) {
+  const index = text.indexOf(term);
+  if (index === 0) return 4;
+  if (index > 0) return /\s/.test(text[index - 1]) ? 3 : 2;
+  let position = 0;
+  for (const letter of term) {
+    position = text.indexOf(letter, position);
+    if (position === -1) return 0;
+    position += 1;
+  }
+  return 1;
+}
+
+// Every term must match. Groups keep their order; inside a group, better scores first.
+function filterPalette(query) {
+  const terms = normalizeSearch(query.trim()).split(/\s+/).filter(Boolean);
+  const groupOrder = Object.keys(paletteCopy.groups);
+  return paletteItems
+    .map((item, index) => {
+      const scores = terms.map((term) => termScore(term, item.search));
+      const score = scores.includes(0) ? 0 : scores.reduce((sum, value) => sum + value, 1);
+      return { item, index, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort(
+      (a, b) =>
+        groupOrder.indexOf(a.item.group) - groupOrder.indexOf(b.item.group) ||
+        b.score - a.score ||
+        a.index - b.index,
+    )
+    .map(({ item }) => item);
+}
+
+function renderPalette() {
+  paletteMatches = filterPalette(paletteInput.value);
+  paletteActive = 0;
+  const groups = new Map();
+  paletteMatches.forEach((item, index) => {
+    if (!groups.has(item.group)) {
+      const group = document.createElement("div");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", `palette-group-${item.group}`);
+      const label = textElement("div", "palette-group-label", paletteCopy.groups[item.group]);
+      label.id = `palette-group-${item.group}`;
+      label.setAttribute("role", "presentation");
+      group.append(label);
+      groups.set(item.group, group);
+    }
+    const option = document.createElement("div");
+    option.className = "palette-option";
+    option.id = `palette-option-${index}`;
+    option.setAttribute("role", "option");
+    option.dataset.index = String(index);
+    const label = textElement("span", "palette-label", "");
+    label.append(document.createElement("bdi"));
+    label.firstChild.textContent = item.label;
+    option.append(label);
+    if (item.hint) {
+      const hint = textElement("span", "palette-hint", item.hint);
+      hint.setAttribute("aria-hidden", "true");
+      option.append(hint);
+    }
+    groups.get(item.group).append(option);
+  });
+  paletteList.replaceChildren(...groups.values());
+  paletteEmpty.hidden = paletteMatches.length > 0;
+  paletteStatus.textContent = paletteCopy.results(paletteMatches.length);
+  setPaletteActive(0);
+}
+
+function setPaletteActive(index) {
+  if (!paletteMatches.length) {
+    paletteInput.removeAttribute("aria-activedescendant");
+    return;
+  }
+  // Wrap around at both ends.
+  paletteActive = (index + paletteMatches.length) % paletteMatches.length;
+  paletteList.querySelectorAll('[role="option"]').forEach((option) => {
+    option.setAttribute("aria-selected", String(Number(option.dataset.index) === paletteActive));
+  });
+  const active = document.getElementById(`palette-option-${paletteActive}`);
+  paletteInput.setAttribute("aria-activedescendant", active.id);
+  active.scrollIntoView({ block: "nearest" });
+}
+
+function openPalette(event) {
+  if (palette.open) return;
+  const active = document.activeElement;
+  paletteReturnFocus =
+    active && active !== document.body ? active : event?.type === "click" ? paletteOpen : null;
+  paletteItems = buildPaletteItems();
+  paletteInput.value = "";
+  renderPalette();
+  palette.showModal();
+  paletteInput.focus();
+}
+
+// Close first (the dialog returns focus to where it was), then act, so an
+// action that moves focus or scrolls isn't undone by the closing dialog.
+function restorePaletteFocus() {
+  if (paletteReturnFocus?.isConnected) paletteReturnFocus.focus();
+  paletteReturnFocus = null;
+}
+function runPaletteItem(item) {
+  palette.close();
+  restorePaletteFocus();
+  item.run();
+}
+// Esc, the shortcut or a backdrop click close without running an item.
+palette.addEventListener("close", restorePaletteFocus);
+
+paletteInput.addEventListener("input", renderPalette);
+paletteInput.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    setPaletteActive(paletteActive + (event.key === "ArrowDown" ? 1 : -1));
+  } else if (event.key === "Enter" && paletteMatches.length) {
+    event.preventDefault();
+    runPaletteItem(paletteMatches[paletteActive]);
+  }
+});
+paletteList.addEventListener("click", (event) => {
+  const option = event.target.closest('[role="option"]');
+  if (option) runPaletteItem(paletteMatches[Number(option.dataset.index)]);
+});
+paletteList.addEventListener("pointermove", (event) => {
+  const option = event.target.closest('[role="option"]');
+  if (option && Number(option.dataset.index) !== paletteActive)
+    setPaletteActive(Number(option.dataset.index));
+});
+// A click on the backdrop lands on the <dialog> itself: close it.
+palette.addEventListener("click", (event) => {
+  if (event.target === palette) palette.close();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    if (palette.open) palette.close();
+    else openPalette();
+  }
+});
+paletteOpen.addEventListener("click", openPalette);
+// Show the shortcut the visitor's keyboard actually has.
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent))
+  document.querySelector("#palette-shortcut").textContent = "⌘K";
+// Older browsers without <dialog> keep the rest of the page working.
+paletteOpen.hidden = typeof palette.showModal !== "function";
+
 // Theme: the inline <head> script already applied the saved or system theme.
 // The toggle saves an explicit choice; without one, the page follows the OS.
 const themeToggle = document.querySelector(".theme-toggle");

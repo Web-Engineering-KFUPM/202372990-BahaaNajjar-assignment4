@@ -117,7 +117,18 @@
         </p>
         <div class="action-group">
           <a class="button button-primary" href="#projects">شاهد أعمالي</a
-          ><a class="button button-secondary" href="#contact">تواصل معي</a>
+          ><a class="button button-secondary" href="#contact">تواصل معي</a
+          ><button
+            class="button button-secondary palette-trigger"
+            type="button"
+            id="palette-open"
+            aria-haspopup="dialog"
+            aria-controls="palette"
+            aria-keyshortcuts="Control+K Meta+K"
+            hidden
+          >
+            إجراءات سريعة <kbd id="palette-shortcut" dir="ltr">Ctrl K</kbd>
+          </button>
         </div>
 
         <!-- Visitor greeting: script.js remembers the name and visit count and
@@ -855,6 +866,37 @@
         </div>
       </section>
     </main>
+    <!-- Command palette (Assignment 4): script.js fills the results and opens
+         it with Ctrl/⌘+K or the "إجراءات سريعة" button. -->
+    <dialog class="palette" id="palette" aria-labelledby="palette-title">
+      <h2 class="visually-hidden" id="palette-title">إجراءات سريعة</h2>
+      <div class="palette-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          id="palette-input"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="ابحث في الأقسام والإجراءات والمشاريع والمستودعات"
+          placeholder="اكتب أمرًا أو ابحث…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="النتائج"></div>
+      <p class="palette-empty" id="palette-empty" hidden>لا توجد نتائج. جرّب «المظهر» أو «تواصل» أو اسم مشروع.</p>
+      <p class="visually-hidden" id="palette-status" role="status" aria-live="polite"></p>
+      <div class="palette-footer" aria-hidden="true">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> تنقّل</span>
+        <span><kbd>Enter</kbd> اختيار</span>
+        <span><kbd>Esc</kbd> إغلاق</span>
+      </div>
+    </dialog>
     <footer class="site-footer container">
       <a class="footer-identity" href="#top"
         ><span class="brand-mark brand-mark-light" aria-hidden="true"
@@ -883,4 +925,3 @@
       </div>
     </footer>
   </body>
-</html>

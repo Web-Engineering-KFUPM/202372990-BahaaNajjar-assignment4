@@ -1385,6 +1385,169 @@ select {
   border-radius: var(--radius-card);
 }
 
+/* 12d. Command palette (Assignment 4): native <dialog> + combobox/listbox */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: 600 11px/1.6 var(--font-sans);
+  text-align: center;
+}
+
+.palette-trigger kbd {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+.palette {
+  width: min(560px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: min(560px, calc(100dvh - 2 * var(--space-8)));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-hover);
+  overflow: hidden;
+}
+
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.palette-search {
+  position: relative;
+  flex: none;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.palette-search svg {
+  position: absolute;
+  inset-inline-start: var(--space-5);
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.palette-search input {
+  min-height: 60px;
+  padding-inline-start: calc(var(--space-5) + 20px + var(--space-3));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 18px;
+}
+
+.palette-search input:focus-visible {
+  outline: none;
+}
+
+.palette-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+}
+
+.palette-list:empty {
+  display: none;
+}
+
+.palette-group-label {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.palette-option::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.palette-option[aria-selected="true"] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.palette-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.palette-hint {
+  margin-inline-start: auto;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.palette-empty {
+  padding: var(--space-8) var(--space-6);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.palette-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Touch screens have no keyboard shortcuts to advertise. */
+@media (hover: none) {
+  .palette-trigger kbd,
+  .palette-footer {
+    display: none;
+  }
+}
+
 /* 13. Arabic and right-to-left adjustments */
 [dir="rtl"] body {
   font-family: var(--font-arabic);
